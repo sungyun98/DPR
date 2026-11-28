@@ -19,7 +19,8 @@ builds); see `environment-legacy.yml`.
 
 - Phase retrieval algorithms bundled with DPR (HIO, RAAR with beta schedules, GPS-R/F,
   shrinkwrap, R and NLL errors) on a synthetic 512 x 512 pattern
-- Pretrained networks `param_dpr0.pt` and `param_dpr1.pt` on the experimental pattern
+- Pretrained networks `dpr_dprsim_20240223.pt` and `dpr_dprsim_20240223_last.pt` (`param_dpr1.pt`
+  and `param_dpr0.pt` in `v1.0-legacy`; result keys keep the old names) on the experimental pattern
   `exp/20170321_3480_35_ag_flower.mat` (prepared as in `demo.ipynb`) and on two synthetic
   patterns
 - The complete `demo.ipynb` pipeline (DPR, GPS-R refinement, alignment), using the helper

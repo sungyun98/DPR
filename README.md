@@ -52,7 +52,7 @@ import torch
 from deeppr import GenerateDiffraction, Network
 
 model = Network(ngf=64, max_features=1024, weight_model=True, downsample_FFC=False, refinement=True)
-checkpoint = torch.load("pretrained/param_dpr1.pt", weights_only=True)
+checkpoint = torch.load("pretrained/dpr_dprsim_20240223.pt", weights_only=True)
 model.load_state_dict(checkpoint["model_state_dict"])
 model.eval()
 
@@ -68,8 +68,15 @@ with torch.no_grad():
 ```
 
 Inputs are intensities in photon counts with the zero frequency at the centre, and the mask is
-True (or 1) for valid pixels. `pretrained/` holds two checkpoints, `param_dpr0.pt` and
-`param_dpr1.pt`; `demo.ipynb` uses `param_dpr1.pt`.
+True (or 1) for valid pixels. `pretrained/` holds three checkpoints of this network:
+
+- `dpr_dprsim_20240223.pt`: the network of the DPR paper, trained on patterns from
+  `generate_dataset.py` (checkpoint with the lowest validation loss, epoch 267). `demo.ipynb`
+  uses it.
+- `dpr_dprsim_20240223_last.pt`: the last checkpoint of the same training run (epoch 534).
+- `dpr_plusplus_diffv2_20261026.pt`: DPR++, the same network retrained with the training scheme
+  of k2rNN on its Diffraction model V2 (296,000 steps; see [Citation](#citation)).
+  It returns a map proportional to the projected phase of the object.
 
 To train the network, generate the datasets and run `train.py` with torchrun on one or more
 GPUs (the launch commands are in its docstring):
@@ -136,6 +143,20 @@ When using DPR or weighted partial convolution, please cite:
   pages   = {68},
   year    = {2025},
   doi     = {10.1038/s41524-025-01569-7}
+}
+```
+
+When using the DPR++ weights (`pretrained/dpr_plusplus_diffv2_20261026.pt`), please also cite:
+
+> To be updated: Accurate non-iterative phase retrieval for time-resolved coherent diffraction
+> imaging at X-ray free-electron lasers, *arXiv* (2026).
+
+```bibtex
+@article{k2rnn2026,
+  title   = {Accurate non-iterative phase retrieval for time-resolved coherent diffraction imaging at X-ray free-electron lasers},
+  author  = {To be updated},
+  journal = {arXiv preprint arXiv:To be updated},
+  year    = {2026}
 }
 ```
 

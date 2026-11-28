@@ -22,6 +22,11 @@ F64 = os.environ.get("REG_FLOAT64") == "1"
 FDT, CDT = (np.float64, np.complex128) if F64 else (np.float32, np.complex64)
 
 NAME = "dpr_legacy"
+# checkpoints renamed after v1.0-legacy: new name -> name in the v1.0-legacy tree
+LEGACY_CKPT_NAMES = {
+    "dpr_dprsim_20240223.pt": "param_dpr1.pt",
+    "dpr_dprsim_20240223_last.pt": "param_dpr0.pt",
+}
 NOTES = [
     "torch.set_num_threads(1) for bit-reproducible CPU results",
     "checkpoints loaded with map_location='cpu' (as demo.ipynb does with its device)",
@@ -77,6 +82,8 @@ class Adapter:
                 ngf=64, max_features=1024, weight_model=True, downsample_FFC=False, refinement=True
             )
             path = os.path.join(self.root, "pretrained", ckpt)
+            if not os.path.exists(path):  # the v1.0-legacy tree keeps the original names
+                path = os.path.join(self.root, "pretrained", LEGACY_CKPT_NAMES.get(ckpt, ckpt))
             m.load_state_dict(torch.load(path, map_location="cpu")["model_state_dict"])
             self._models[ckpt] = m.eval()
         return self._models[ckpt]

@@ -19,7 +19,8 @@ EXP_PATTERN = os.path.join(REPO, "exp", "20170321_3480_35_ag_flower.mat")
 N_SEED = 2
 N_ITER = 40
 CROP = (slice(224, 288), slice(224, 288))  # the 64 x 64 object region of a 512 x 512 frame
-CKPTS = ["param_dpr0.pt", "param_dpr1.pt"]
+# result key (as in the references) -> checkpoint file
+CKPTS = {"param_dpr0": "dpr_dprsim_20240223_last.pt", "param_dpr1": "dpr_dprsim_20240223.pt"}
 PARAM_R = {
     "algorithm": "GPS-R",
     "error": "R",
@@ -139,9 +140,10 @@ def case_network_experimental(api):
     inp, mask = api.prepare_data(np.array(loadmat(EXP_PATTERN)["pattern"]))
     inp, mask = inp.numpy(), mask.numpy()
     out = {"input_sum": float(inp.sum()), "mask_sum": int(mask.sum())}
-    for ckpt in CKPTS:
-        out["out_" + ckpt[:-3]] = api.network(ckpt, inp, mask)
-    out["out_param_dpr1_false_scale"] = api.network("param_dpr1.pt", inp, mask, false_scale=True)
+    for key, ckpt in CKPTS.items():
+        out["out_" + key] = api.network(ckpt, inp, mask)
+    dpr1 = CKPTS["param_dpr1"]
+    out["out_param_dpr1_false_scale"] = api.network(dpr1, inp, mask, false_scale=True)
     return out
 
 
@@ -149,13 +151,13 @@ def case_network_synthetic(api):
     out = {}
     for seed in [21, 22]:
         inp, mask, _ = synthetic_pattern(seed)
-        for ckpt in CKPTS:
-            out[f"out_{ckpt[:-3]}_seed{seed}"] = api.network(ckpt, inp, mask)
+        for key, ckpt in CKPTS.items():
+            out[f"out_{key}_seed{seed}"] = api.network(ckpt, inp, mask)
     return out
 
 
 def case_demo_pipeline(api):
-    res = api.demo_pipeline(loadmat(EXP_PATTERN)["pattern"], "param_dpr1.pt", PARAM_R, 50)
+    res = api.demo_pipeline(loadmat(EXP_PATTERN)["pattern"], CKPTS["param_dpr1"], PARAM_R, 50)
     return {
         "input_sum": float(res["input"].sum()),
         "mask_sum": int(res["mask"].sum()),
